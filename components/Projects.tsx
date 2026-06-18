@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Pill, Reveal, TiltCard } from "./shared";
 
@@ -8,7 +9,7 @@ type Project = {
   tagline: string;
   desc: string;
   tags: string[];
-  variant: 1 | 2;
+  image: string;
   soon?: boolean;
 };
 
@@ -18,14 +19,14 @@ const PROJECTS: Project[] = [
     tagline: "Traiteur événementiel · Cotonou",
     desc: "Application web desktop pour une entreprise de catering. Conception UX/UI complète : 11 écrans, parcours personnalisés selon l'événement (anniversaires, mariages).",
     tags: ["Recherche", "Architecture de l'info", "UI Design"],
-    variant: 1,
+    image: "/project-festin.png",
   },
   {
-    name: "SURA",
+    name: "SÛRA",
     tagline: "Tiers de confiance immobilier · Bénin",
     desc: "Application web mobile-first qui vérifie l'identité des démarcheurs (KYC) et sécurise la mise en relation locataire · démarcheur vérifié · propriétaire. Réservation de visite avec paiement Mobile Money.",
     tags: ["Recherche UX", "Design System", "UI Design"],
-    variant: 2,
+    image: "/project-sura.png",
   },
 ];
 
@@ -34,60 +35,18 @@ const PLACEHOLDERS: Pick<Project, "name" | "tagline">[] = [
   { name: "Projet 04", tagline: "Étude de cas à venir" },
 ];
 
-function Thumb({ variant, label }: { variant: 1 | 2; label: string }) {
+function Thumb({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-ink">
-      <div className="bg-grid-dark absolute inset-0 opacity-40" />
-      {variant === 1 ? (
-        <svg
-          viewBox="0 0 400 250"
-          className="absolute inset-0 h-full w-full"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <g stroke="#ffffff" strokeOpacity="0.18" fill="none" strokeWidth="1">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <circle key={i} cx="200" cy="125" r={20 + i * 22} />
-            ))}
-          </g>
-          <rect
-            x="150"
-            y="75"
-            width="100"
-            height="100"
-            rx="12"
-            fill="#ffffff"
-            fillOpacity="0.06"
-            stroke="#ffffff"
-            strokeOpacity="0.2"
-          />
-        </svg>
-      ) : (
-        <svg
-          viewBox="0 0 400 250"
-          className="absolute inset-0 h-full w-full"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <g stroke="#ffffff" strokeOpacity="0.16" strokeWidth="1">
-            {Array.from({ length: 14 }).map((_, i) => (
-              <line key={i} x1={i * 30} y1="0" x2={i * 30 - 120} y2="250" />
-            ))}
-          </g>
-          <rect
-            x="160"
-            y="55"
-            width="80"
-            height="140"
-            rx="14"
-            fill="#ffffff"
-            fillOpacity="0.06"
-            stroke="#ffffff"
-            strokeOpacity="0.25"
-          />
-        </svg>
-      )}
-      <span className="absolute left-5 top-5 font-display text-3xl font-bold tracking-tight text-white/90">
-        {label}
-      </span>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 1024px) 100vw, 45vw"
+        className="object-cover grayscale transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:grayscale-0"
+      />
+      {/* liseré interne discret */}
+      <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/10" />
     </div>
   );
 }
@@ -137,7 +96,7 @@ export default function Projects() {
                 glow
                 className="group h-full rounded-[2rem] border border-line bg-paper p-5 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] transition-shadow duration-300 hover:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.45)]"
               >
-                <Thumb variant={project.variant} label={project.name} />
+                <Thumb src={project.image} alt={`Maquette du projet ${project.name}`} />
                 <div className="px-2 pt-6 pb-2">
                   <div className="flex items-start justify-between gap-4">
                     <div>
