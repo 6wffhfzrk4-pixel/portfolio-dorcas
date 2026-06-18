@@ -1,6 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { Pill, Reveal, TiltCard } from "./shared";
 
 type Step = {
@@ -9,6 +15,8 @@ type Step = {
   desc: string;
   /** position desktop (en %) */
   pos: { left: string; top: string };
+  /** plage de scrollYProgress où la carte apparaît */
+  range: [number, number];
 };
 
 const STEPS: Step[] = [
@@ -17,26 +25,34 @@ const STEPS: Step[] = [
     title: "Découvrir",
     desc: "Brief, recherche utilisateur, persona & besoins. On part de vos objectifs et de vos utilisateurs.",
     pos: { left: "54%", top: "0%" },
+    range: [0.0, 0.07],
   },
   {
     num: "02",
     title: "Structurer",
     desc: "Arborescence, user flows, wireframes. La structure avant la couleur, pour des parcours évidents.",
     pos: { left: "4%", top: "25%" },
+    range: [0.2, 0.33],
   },
   {
     num: "03",
     title: "Designer",
     desc: "Maquettes haute-fidélité, design system, composants. Une interface cohérente, jusqu'au moindre détail.",
     pos: { left: "54%", top: "50%" },
+    range: [0.45, 0.58],
   },
   {
     num: "04",
     title: "Livrer",
     desc: "Prototype interactif, handoff Figma, fichiers prêts à coder. Tout est documenté et transmissible.",
     pos: { left: "4%", top: "75%" },
+    range: [0.68, 0.81],
   },
 ];
+
+/* Tracé complet (4 sous-chemins) dans un espace 0–100, dessiné via pathLength */
+const ROUTE =
+  "M72,22 C60,33 38,30 27,34 M24,48 C38,56 60,55 72,58 M72,72 C60,82 40,80 27,84 M24,95 C45,103 66,100 80,95";
 
 function StepCard({ step }: { step: Step }) {
   return (
@@ -60,9 +76,45 @@ function StepCard({ step }: { step: Step }) {
   );
 }
 
-export default function Process() {
+/* Carte dont l'apparition est pilotée par la position de scroll (réversible) */
+function ScrollStepCard({
+  step,
+  progress,
+}: {
+  step: Step;
+  progress: MotionValue<number>;
+}) {
+  const [s, e] = step.range;
+  const opacity = useTransform(progress, [s, e], [0, 1]);
+  const y = useTransform(progress, [s, e], [60, 0]);
+  const scale = useTransform(progress, [s, e], [0.9, 1]);
+
   return (
-    <section id="process" className="relative overflow-hidden bg-mist py-24 sm:py-28">
+    <motion.div
+      style={{ left: step.pos.left, top: step.pos.top, opacity, y, scale }}
+      className="absolute w-[42%] max-w-[26rem]"
+    >
+      <StepCard step={step} />
+    </motion.div>
+  );
+}
+
+export default function Process() {
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: desktopRef,
+    offset: ["start 0.85", "end 0.6"],
+  });
+
+  // texte manuscrit de fin
+  const endOpacity = useTransform(scrollYProgress, [0.85, 0.97], [0, 1]);
+  const endScale = useTransform(scrollYProgress, [0.85, 0.97], [0.8, 1]);
+
+  return (
+    <section
+      id="process"
+      className="relative overflow-hidden bg-mist py-24 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* En-tête */}
         <Reveal>
@@ -86,9 +138,17 @@ export default function Process() {
             {STEPS.map((step) => (
               <li key={step.num} className="relative">
                 <span className="absolute -left-[1.95rem] top-6 h-3.5 w-3.5 rounded-full border-2 border-mist bg-ink" />
-                <Reveal>
+                <motion.div
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ margin: "-60px" }}
+                  transition={{
+                    duration: 0.5,
+                    ease: [0.21, 0.47, 0.32, 0.98],
+                  }}
+                >
                   <StepCard step={step} />
-                </Reveal>
+                </motion.div>
               </li>
             ))}
           </ol>
@@ -97,60 +157,55 @@ export default function Process() {
           </p>
         </div>
 
-        {/* ---------- LAYOUT DESKTOP (quinconce + flèches) ---------- */}
-        <div className="relative mt-16 hidden h-[860px] lg:block">
-          {/* flèches en pointillés */}
+        {/* ---------- LAYOUT DESKTOP (quinconce + tracé au scroll) ---------- */}
+        <div ref={desktopRef} className="relative mt-16 hidden h-[860px] lg:block">
+          {/* tracé en pointillés qui se dessine au scroll */}
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full text-ink/30"
+            className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <g
+            {/* guide fantôme (toujours présent, très discret) */}
+            <path
+              d={ROUTE}
               fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
+              stroke="#0a0a0a"
+              strokeOpacity="0.1"
+              strokeWidth="1.4"
               strokeDasharray="1.4 1.8"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
-            >
-              <path d="M72,22 C 60,33 38,30 27,34" />
-              <path d="M24,48 C 38,56 60,55 72,58" />
-              <path d="M72,72 C 60,82 40,80 27,84" />
-              <path d="M24,95 C 45,103 66,100 80,95" />
-            </g>
+            />
+            {/* tracé qui se dessine (pathLength piloté par le scroll) */}
+            <motion.path
+              d={ROUTE}
+              fill="none"
+              stroke="#0a0a0a"
+              strokeWidth="2"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              style={{ pathLength: scrollYProgress }}
+            />
           </svg>
 
           {/* texte manuscrit de fin */}
           <motion.div
-            initial={{ opacity: 0, y: 12, rotate: -6 }}
-            whileInView={{ opacity: 1, y: 0, rotate: -6 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="absolute bottom-0 right-[6%] z-10"
+            style={{ opacity: endOpacity, scale: endScale, rotate: -6 }}
+            className="absolute bottom-0 right-[6%] z-10 origin-center"
           >
             <span className="font-hand text-4xl text-ink">
               Prêt à être livré !
             </span>
           </motion.div>
 
-          {/* cartes positionnées */}
-          {STEPS.map((step, i) => (
-            <motion.div
+          {/* cartes pilotées par le scroll */}
+          {STEPS.map((step) => (
+            <ScrollStepCard
               key={step.num}
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{
-                duration: 0.6,
-                delay: i * 0.12,
-                ease: [0.21, 0.47, 0.32, 0.98],
-              }}
-              style={{ left: step.pos.left, top: step.pos.top }}
-              className="absolute w-[42%] max-w-[26rem]"
-            >
-              <StepCard step={step} />
-            </motion.div>
+              step={step}
+              progress={scrollYProgress}
+            />
           ))}
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Pill, Reveal, Sparkle } from "./shared";
+import { Counter, Pill, Reveal, Sparkle } from "./shared";
 
 const SKILLS = [
   "Recherche UX",
@@ -287,7 +287,7 @@ export default function About() {
               <div className="relative flex h-full flex-col justify-between gap-12 lg:max-w-[54%]">
                 <div>
                   <p className="font-display text-7xl font-bold leading-none tracking-tight sm:text-8xl">
-                    100%
+                    <Counter to={100} suffix="%" />
                   </p>
                   <p className="mt-4 text-lg text-white/60">
                     centré sur vos utilisateurs

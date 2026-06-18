@@ -1,13 +1,16 @@
 "use client";
 
 import {
+  animate,
   motion,
+  useInView,
   useMotionValue,
+  useScroll,
   useSpring,
   useTransform,
   type Variants,
 } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ------------------------------------------------------------------ */
 /*  Révélation au scroll (fade + slide)                                */
@@ -216,5 +219,106 @@ export function ArrowUpRight({ className = "" }: { className?: string }) {
       <path d="M7 17 17 7" />
       <path d="M7 7h10v10" />
     </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Bouton « magnétique » : attiré par le curseur au survol            */
+/* ------------------------------------------------------------------ */
+
+export function Magnetic({
+  children,
+  strength = 0.4,
+  className = "",
+}: {
+  children: React.ReactNode;
+  strength?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 14, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 220, damping: 14, mass: 0.4 });
+
+  function handleMove(e: React.MouseEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * strength);
+    y.set((e.clientY - (r.top + r.height / 2)) * strength);
+  }
+
+  function reset() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseLeave={reset}
+      style={{ x: sx, y: sy }}
+      className={`inline-block ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Compteur animé (s'incrémente quand il entre dans le viewport)      */
+/* ------------------------------------------------------------------ */
+
+export function Counter({
+  to,
+  suffix = "",
+  duration = 1.8,
+  className = "",
+}: {
+  to: number;
+  suffix?: string;
+  duration?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, to, {
+      duration,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => setValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, to, duration]);
+
+  return (
+    <span ref={ref} className={className}>
+      {value}
+      {suffix}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Barre de progression de scroll (fine, en haut de page)             */
+/* ------------------------------------------------------------------ */
+
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    mass: 0.3,
+  });
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-ink"
+    />
   );
 }

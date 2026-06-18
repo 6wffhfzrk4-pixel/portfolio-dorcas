@@ -1,3 +1,4 @@
+import { ScrollProgress } from "@/components/shared";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import ToolsStrip from "@/components/ToolsStrip";
@@ -12,6 +13,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <>
+      <ScrollProgress />
       <Header />
       <main>
         <Hero />

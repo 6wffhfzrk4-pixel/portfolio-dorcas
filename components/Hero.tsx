@@ -1,7 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Asterisk, ArrowUpRight, Floaty, Pill, TiltCard } from "./shared";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  Asterisk,
+  ArrowUpRight,
+  Floaty,
+  Magnetic,
+  Pill,
+  TiltCard,
+} from "./shared";
 import Portrait from "./Portrait";
 
 const easeOut = [0.21, 0.47, 0.32, 0.98] as const;
@@ -13,8 +21,16 @@ const titleLines = [
 ];
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+
   return (
     <section
+      ref={heroRef}
       id="accueil"
       className="relative overflow-hidden bg-paper pt-32 pb-16 sm:pt-36 lg:pt-40"
     >
@@ -69,15 +85,17 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.62, ease: easeOut }}
             className="mt-9 flex flex-wrap items-center gap-4"
           >
-            <a
-              href="#contact"
-              className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 text-base font-medium text-paper transition-transform duration-300 hover:-translate-y-0.5"
-            >
-              Discutons
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </a>
+            <Magnetic strength={0.5}>
+              <a
+                href="#contact"
+                className="group inline-flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-6 text-base font-medium text-paper"
+              >
+                Discutons
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 group-hover:rotate-45">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+            </Magnetic>
             <a
               href="#projets"
               className="inline-flex items-center gap-2 text-base font-medium text-ink underline-offset-4 hover:underline"
@@ -92,6 +110,7 @@ export default function Hero() {
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.3, ease: easeOut }}
+          style={{ y: portraitY }}
           className="relative mx-auto w-full max-w-md"
         >
           {/* Astérisque décoratif */}

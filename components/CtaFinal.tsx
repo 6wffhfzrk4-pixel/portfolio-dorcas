@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, Asterisk, Sparkle } from "./shared";
+import { ArrowUpRight, Asterisk, Magnetic, Sparkle } from "./shared";
 
 const easeOut = [0.21, 0.47, 0.32, 0.98] as const;
 
@@ -50,15 +50,17 @@ export default function CtaFinal() {
             transition={{ duration: 0.6, delay: 0.2, ease: easeOut }}
             className="mt-10 flex flex-wrap items-center justify-center gap-4"
           >
-            <a
-              href="mailto:dorcasgazelle98@gmail.com"
-              className="group inline-flex items-center gap-3 rounded-full bg-paper py-2 pr-2 pl-6 text-base font-medium text-ink transition-transform duration-300 hover:-translate-y-0.5"
-            >
-              Envoyer un message
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </a>
+            <Magnetic strength={0.5}>
+              <a
+                href="mailto:dorcasgazelle98@gmail.com"
+                className="group inline-flex items-center gap-3 rounded-full bg-paper py-2 pr-2 pl-6 text-base font-medium text-ink"
+              >
+                Envoyer un message
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 group-hover:rotate-45">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+            </Magnetic>
             <a
               href="https://wa.me/2290142447744"
               target="_blank"
