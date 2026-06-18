@@ -241,31 +241,31 @@ export default function About() {
 
         {/* ---------- Carte sombre ---------- */}
         <Reveal delay={0.1}>
-          <div className="relative mt-8 overflow-hidden rounded-[2.5rem] bg-ink text-paper">
-            {/* ondes concentriques décoratives */}
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              viewBox="0 0 1000 460"
-              preserveAspectRatio="xMidYMid slice"
-              aria-hidden="true"
-            >
-              <g stroke="#ffffff" strokeOpacity="0.13" fill="none">
-                {Array.from({ length: 18 }).map((_, i) => (
-                  <ellipse
-                    key={i}
-                    cx="640"
-                    cy="240"
-                    rx={26 + i * 34}
-                    ry={34 + i * 26}
-                    transform={`rotate(${-18 + i * 2} 640 240)`}
-                  />
-                ))}
-              </g>
-            </svg>
+          <div className="relative mt-8">
+            {/* Carte noire : chiffre + pastilles + ondes (forme en « L ») */}
+            <div className="relative overflow-hidden rounded-[2.5rem] bg-ink p-8 text-paper sm:p-10 lg:min-h-[25rem]">
+              {/* ondes concentriques décoratives (haut-droite) */}
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox="0 0 1000 460"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+              >
+                <g stroke="#ffffff" strokeOpacity="0.13" fill="none">
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <ellipse
+                      key={i}
+                      cx="710"
+                      cy="150"
+                      rx={26 + i * 34}
+                      ry={34 + i * 26}
+                      transform={`rotate(${-18 + i * 2} 710 150)`}
+                    />
+                  ))}
+                </g>
+              </svg>
 
-            <div className="relative grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
-              {/* Chiffre + pastilles */}
-              <div className="flex flex-col">
+              <div className="relative flex h-full flex-col justify-between gap-12 lg:max-w-[54%]">
                 <div>
                   <p className="font-display text-7xl font-bold leading-none tracking-tight sm:text-8xl">
                     100%
@@ -284,7 +284,7 @@ export default function About() {
                     hidden: {},
                     show: { transition: { staggerChildren: 0.07 } },
                   }}
-                  className="mt-12 flex max-w-md flex-wrap"
+                  className="flex max-w-md flex-wrap"
                 >
                   {SKILLS.map((skill, i) => (
                     <motion.li
@@ -305,18 +305,38 @@ export default function About() {
                     </motion.li>
                   ))}
                 </motion.ul>
-              </div>
 
-              {/* Photo encartée flottante */}
-              <div className="relative lg:py-2">
-                <PhotoFrame
-                  scene="work"
-                  onDark
-                  caption="En atelier"
-                  className="aspect-[5/4] w-full lg:aspect-auto lg:h-[280px]"
-                />
+                {/* Photo (mobile/tablette) : à l'intérieur de la carte */}
+                <div className="lg:hidden">
+                  <PhotoFrame
+                    scene="work"
+                    onDark
+                    caption="En atelier"
+                    className="aspect-[5/4] w-full"
+                  />
+                </div>
               </div>
             </div>
+
+            {/* Photo (desktop) : carte qui chevauche et déborde du coin bas-droit */}
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{
+                duration: 0.6,
+                delay: 0.15,
+                ease: [0.21, 0.47, 0.32, 0.98],
+              }}
+              className="absolute -bottom-6 right-0 hidden h-[15rem] w-[46%] lg:block"
+            >
+              <PhotoFrame
+                scene="work"
+                onDark
+                caption="En atelier"
+                className="h-full w-full shadow-[0_30px_70px_-20px_rgba(0,0,0,0.6)]"
+              />
+            </motion.div>
           </div>
         </Reveal>
       </div>
