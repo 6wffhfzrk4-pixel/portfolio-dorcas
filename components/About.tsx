@@ -1,13 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Asterisk,
-  Pill,
-  Reveal,
-  staggerChild,
-  staggerParent,
-} from "./shared";
+import { Pill, Reveal, Sparkle } from "./shared";
 
 const SKILLS = [
   "Recherche UX",
@@ -18,18 +12,208 @@ const SKILLS = [
   "Design mobile",
 ];
 
+/* rotations / décalages des pastilles pour l'effet « cluster » */
+const PILL_FX = [
+  { r: -5, mt: 0 },
+  { r: 3, mt: 8 },
+  { r: -3, mt: 2 },
+  { r: 5, mt: 12 },
+  { r: -4, mt: 4 },
+  { r: 2, mt: 10 },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Doodles décoratifs                                                 */
+/* ------------------------------------------------------------------ */
+
+function Sun({ className = "" }: { className?: string }) {
+  const rays = Array.from({ length: 12 });
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      {rays.map((_, i) => {
+        const a = (i / rays.length) * Math.PI * 2;
+        const r1 = 13 + (i % 2 === 0 ? 0 : 3);
+        const r2 = 24 + (i % 2 === 0 ? 4 : 0);
+        const round = (n: number) => Number(n.toFixed(2));
+        return (
+          <line
+            key={i}
+            x1={round(32 + Math.cos(a) * r1)}
+            y1={round(32 + Math.sin(a) * r1)}
+            x2={round(32 + Math.cos(a) * r2)}
+            y2={round(32 + Math.sin(a) * r2)}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function Glasses({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 70 28"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="19" cy="16" r="7.5" />
+      <circle cx="44" cy="16" r="7.5" />
+      <path d="M26.5 14c2.5-2.2 6.5-2.2 9 0" />
+      <path d="M11.5 12c-2.5-3-5.5-4-8.5-3.5" />
+      <path d="M51.5 12c2.5-4 5-6 8.5-6" />
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cadre « photo » placeholder — rendu N&B plein (remplaçable)        */
+/*    ➜ déposez la vraie image dans /public puis remplacez ce bloc     */
+/*      par <Image src="/votre-photo.jpg" fill className="object-cover"/>*/
+/* ------------------------------------------------------------------ */
+
+function PhotoFrame({
+  scene,
+  className = "",
+  caption,
+  onDark = false,
+}: {
+  scene: "team" | "work";
+  className?: string;
+  caption?: string;
+  onDark?: boolean;
+}) {
+  return (
+    <div
+      className={`relative overflow-hidden rounded-3xl ${
+        onDark ? "border border-white/15 shadow-2xl" : "border border-line"
+      } ${className}`}
+    >
+      <svg
+        viewBox="0 0 400 300"
+        className="absolute inset-0 h-full w-full"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`bg-${scene}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#bdbdbd" />
+            <stop offset="1" stopColor="#7f7f7f" />
+          </linearGradient>
+          <radialGradient id={`vig-${scene}`} cx="0.5" cy="0.42" r="0.75">
+            <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+          </radialGradient>
+          <pattern
+            id={`grain-${scene}`}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="1" cy="1" r="0.7" fill="#fff" opacity="0.06" />
+            <circle cx="4" cy="4" r="0.7" fill="#000" opacity="0.06" />
+          </pattern>
+        </defs>
+
+        <rect width="400" height="300" fill={`url(#bg-${scene})`} />
+
+        {scene === "team" ? (
+          /* groupe de personnes (silhouettes) */
+          <g fill="#1f1f1f">
+            <g opacity="0.9">
+              <circle cx="120" cy="150" r="42" />
+              <path d="M60 300c0-55 27-82 60-82s60 27 60 82Z" />
+            </g>
+            <g opacity="0.8">
+              <circle cx="245" cy="135" r="38" />
+              <path d="M190 300c0-50 25-74 55-74s55 24 55 74Z" />
+            </g>
+            <g opacity="0.7">
+              <circle cx="330" cy="165" r="34" />
+              <path d="M285 300c0-46 20-66 45-66s45 20 45 66Z" />
+            </g>
+          </g>
+        ) : (
+          /* scène atelier : figures + table + écran */
+          <g fill="#1f1f1f">
+            <rect
+              x="60"
+              y="205"
+              width="280"
+              height="14"
+              rx="4"
+              opacity="0.85"
+            />
+            <g opacity="0.85">
+              <circle cx="130" cy="120" r="34" />
+              <path d="M82 205c0-40 21-60 48-60s48 20 48 60Z" />
+            </g>
+            <g opacity="0.8">
+              <circle cx="270" cy="128" r="32" />
+              <path d="M226 205c0-37 19-56 44-56s44 19 44 56Z" />
+            </g>
+            {/* laptop */}
+            <g opacity="0.95">
+              <path d="M168 205l14-34h36l14 34Z" fill="#111" />
+              <rect x="176" y="176" width="48" height="30" rx="2" fill="#2c2c2c" />
+            </g>
+          </g>
+        )}
+
+        <rect width="400" height="300" fill={`url(#grain-${scene})`} />
+        <rect width="400" height="300" fill={`url(#vig-${scene})`} />
+      </svg>
+
+      {caption && (
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+          <svg
+            viewBox="0 0 24 24"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <rect x="3" y="6" width="18" height="14" rx="2" />
+            <circle cx="12" cy="13" r="3.5" />
+            <path d="M8 6l1.5-2h5L16 6" />
+          </svg>
+          {caption}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
 export default function About() {
   return (
     <section id="a-propos" className="bg-paper py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* En-tête */}
-        <div className="grid items-end gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
+        {/* ---------- Rangée du haut : texte + photo ---------- */}
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.92fr] lg:gap-14">
+          {/* Texte */}
+          <div className="relative">
+            <Sparkle className="absolute -top-6 left-1 hidden h-5 w-5 text-ink lg:block" />
+            <Glasses className="absolute right-0 top-12 hidden h-7 w-16 text-ink/70 lg:block" />
+
             <Reveal>
               <Pill>À propos</Pill>
             </Reveal>
             <Reveal delay={0.05}>
-              <h2 className="mt-5 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.9rem]">
+              <h2 className="mt-5 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.9rem]">
                 Designer UX/UI, à vos côtés de l&apos;idée à l&apos;interface
               </h2>
             </Reveal>
@@ -44,54 +228,94 @@ export default function About() {
             </Reveal>
           </div>
 
-          {/* Visuel d'appoint */}
-          <Reveal delay={0.15}>
-            <div className="relative aspect-[5/4] overflow-hidden rounded-3xl border border-line bg-mist">
-              <div className="bg-grid absolute inset-0 opacity-70" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Asterisk className="h-16 w-16 text-ink/15" />
-              </div>
-              <div className="absolute bottom-4 left-4 rounded-full border border-line bg-paper px-4 py-1.5 text-xs font-medium text-muted">
-                Cotonou · Bénin
-              </div>
-            </div>
+          {/* Photo + doodle soleil */}
+          <Reveal delay={0.15} className="relative">
+            <Sun className="absolute -top-7 -left-7 z-10 h-16 w-16 text-ink" />
+            <PhotoFrame
+              scene="team"
+              caption="L'humain au centre"
+              className="aspect-[4/3] w-full"
+            />
           </Reveal>
         </div>
 
-        {/* Carte sombre + compétences */}
+        {/* ---------- Carte sombre ---------- */}
         <Reveal delay={0.1}>
-          <div className="relative mt-8 overflow-hidden rounded-[2rem] bg-ink p-8 text-paper sm:p-12">
-            <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-50" />
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/5 blur-2xl" />
+          <div className="relative mt-8 overflow-hidden rounded-[2.5rem] bg-ink text-paper">
+            {/* ondes concentriques décoratives */}
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              viewBox="0 0 1000 460"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <g stroke="#ffffff" strokeOpacity="0.13" fill="none">
+                {Array.from({ length: 18 }).map((_, i) => (
+                  <ellipse
+                    key={i}
+                    cx="640"
+                    cy="240"
+                    rx={26 + i * 34}
+                    ry={34 + i * 26}
+                    transform={`rotate(${-18 + i * 2} 640 240)`}
+                  />
+                ))}
+              </g>
+            </svg>
 
-            <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-              <div>
-                <p className="font-display text-2xl font-bold leading-snug sm:text-3xl">
-                  L&apos;esthétique au service de l&apos;usage.
-                </p>
-                <p className="mt-4 max-w-md text-white/60">
-                  Une méthode claire, des livrables propres et des interfaces
-                  prêtes à être codées — du premier croquis au prototype final.
-                </p>
+            <div className="relative grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+              {/* Chiffre + pastilles */}
+              <div className="flex flex-col">
+                <div>
+                  <p className="font-display text-7xl font-bold leading-none tracking-tight sm:text-8xl">
+                    100%
+                  </p>
+                  <p className="mt-4 text-lg text-white/60">
+                    centré sur vos utilisateurs
+                  </p>
+                </div>
+
+                {/* cluster de pastilles qui se chevauchent */}
+                <motion.ul
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={{ once: true, margin: "-60px" }}
+                  variants={{
+                    hidden: {},
+                    show: { transition: { staggerChildren: 0.07 } },
+                  }}
+                  className="mt-12 flex max-w-md flex-wrap"
+                >
+                  {SKILLS.map((skill, i) => (
+                    <motion.li
+                      key={skill}
+                      variants={{
+                        hidden: { opacity: 0, scale: 0.8, y: 10 },
+                        show: { opacity: 1, scale: 1, y: 0 },
+                      }}
+                      style={{
+                        rotate: `${PILL_FX[i].r}deg`,
+                        marginTop: PILL_FX[i].mt,
+                        marginLeft: i === 0 ? 0 : -10,
+                        zIndex: i,
+                      }}
+                      className="rounded-full border border-line bg-paper px-5 py-2.5 text-sm font-semibold text-ink shadow-xl"
+                    >
+                      {skill}
+                    </motion.li>
+                  ))}
+                </motion.ul>
               </div>
 
-              <motion.ul
-                variants={staggerParent}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, margin: "-60px" }}
-                className="flex flex-wrap gap-3 lg:justify-end"
-              >
-                {SKILLS.map((skill) => (
-                  <motion.li
-                    key={skill}
-                    variants={staggerChild}
-                    className="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white hover:text-ink"
-                  >
-                    {skill}
-                  </motion.li>
-                ))}
-              </motion.ul>
+              {/* Photo encartée flottante */}
+              <div className="relative lg:py-2">
+                <PhotoFrame
+                  scene="work"
+                  onDark
+                  caption="En atelier"
+                  className="aspect-[5/4] w-full lg:aspect-auto lg:h-[280px]"
+                />
+              </div>
             </div>
           </div>
         </Reveal>
