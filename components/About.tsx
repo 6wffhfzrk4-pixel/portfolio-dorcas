@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Pill, Reveal, Sparkle } from "./shared";
 
@@ -85,12 +86,18 @@ function Glasses({ className = "" }: { className?: string }) {
 /* ------------------------------------------------------------------ */
 
 function PhotoFrame({
-  scene,
+  src,
+  alt,
+  scene = "work",
+  sizes,
   className = "",
   caption,
   onDark = false,
 }: {
-  scene: "team" | "work";
+  src?: string;
+  alt?: string;
+  scene?: "team" | "work";
+  sizes?: string;
   className?: string;
   caption?: string;
   onDark?: boolean;
@@ -101,6 +108,15 @@ function PhotoFrame({
         onDark ? "border border-white/15 shadow-2xl" : "border border-line"
       } ${className}`}
     >
+      {src ? (
+        <Image
+          src={src}
+          alt={alt ?? ""}
+          fill
+          sizes={sizes ?? "(max-width: 1024px) 100vw, 45vw"}
+          className="object-cover grayscale"
+        />
+      ) : (
       <svg
         viewBox="0 0 400 300"
         className="absolute inset-0 h-full w-full"
@@ -175,6 +191,7 @@ function PhotoFrame({
         <rect width="400" height="300" fill={`url(#grain-${scene})`} />
         <rect width="400" height="300" fill={`url(#vig-${scene})`} />
       </svg>
+      )}
 
       {caption && (
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur">
@@ -232,8 +249,10 @@ export default function About() {
           <Reveal delay={0.15} className="relative">
             <Sun className="absolute -top-7 -left-7 z-10 h-16 w-16 text-ink" />
             <PhotoFrame
-              scene="team"
-              caption="L'humain au centre"
+              src="/about-wireframes.jpg"
+              alt="Wireframes d'un site web affichés sur un ordinateur portable"
+              caption="Wireframes & interfaces"
+              sizes="(max-width: 1024px) 100vw, 46vw"
               className="aspect-[4/3] w-full"
             />
           </Reveal>
@@ -309,7 +328,8 @@ export default function About() {
                 {/* Photo (mobile/tablette) : à l'intérieur de la carte */}
                 <div className="lg:hidden">
                   <PhotoFrame
-                    scene="work"
+                    src="/about-sketches.jpg"
+                    alt="Croquis de wireframes d'application mobile sur papier"
                     onDark
                     caption="En atelier"
                     className="aspect-[5/4] w-full"
@@ -331,9 +351,11 @@ export default function About() {
               className="absolute -bottom-6 right-0 hidden h-[15rem] w-[46%] lg:block"
             >
               <PhotoFrame
-                scene="work"
+                src="/about-sketches.jpg"
+                alt="Croquis de wireframes d'application mobile sur papier"
                 onDark
                 caption="En atelier"
+                sizes="46vw"
                 className="h-full w-full shadow-[0_30px_70px_-20px_rgba(0,0,0,0.6)]"
               />
             </motion.div>
