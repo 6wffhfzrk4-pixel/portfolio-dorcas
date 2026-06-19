@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pill, Reveal } from "./shared";
 
@@ -23,7 +23,24 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const t = TESTIMONIALS[index];
+
+  // Défilement auto : 7 s, en pause au survol, minuteur réarmé à chaque
+  // changement d'index (donc aussi quand on clique une pastille).
+  useEffect(() => {
+    if (paused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const id = setTimeout(() => {
+      setIndex((i) => (i + 1) % TESTIMONIALS.length);
+    }, 7000);
+    return () => clearTimeout(id);
+  }, [index, paused]);
 
   return (
     <section className="bg-paper py-24 sm:py-28">
@@ -40,7 +57,11 @@ export default function Testimonials() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="relative mt-12 rounded-[2rem] border border-line bg-mist/50 p-8 sm:p-12">
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className="relative mt-12 rounded-[2rem] border border-line bg-mist/50 p-8 sm:p-12"
+          >
             <span className="pointer-events-none absolute left-8 top-4 font-display text-7xl leading-none text-ink/10">
               &ldquo;
             </span>
