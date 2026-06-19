@@ -4,22 +4,20 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pill, Reveal } from "./shared";
 
-/**
- * ➜ À REMPLACER par de vrais témoignages.
- * Gardez la même structure et changez quote / name / role.
- */
 const TESTIMONIALS = [
   {
     quote:
-      "Espace réservé à un témoignage client. Remplacez ce texte par un retour réel sur la collaboration, la qualité des livrables et l'impact du design.",
-    name: "Nom du client",
-    role: "Rôle · Entreprise",
+      "Dorcas fait partie des étudiantes au plus grand potentiel que j'ai eu à encadrer. Elle ne dessine pas seulement de belles interfaces : elle identifie le vrai problème de l'utilisateur et y répond avec une rigueur rare. C'est précisément ce qu'on attend d'un designer UX/UI — apporter des solutions concrètes que personne d'autre ne sait résoudre.",
+    name: "M. Juste A.",
+    role: "Professeur de Design UX/UI",
+    initials: "J",
   },
   {
     quote:
-      "Deuxième emplacement de témoignage. Un mot sur la clarté du process, le respect des délais ou la facilité de prise en main des interfaces livrées.",
-    name: "Nom du client",
-    role: "Rôle · Entreprise",
+      "J'ai rarement vu une élève comprendre aussi vite que le design n'est pas une décoration, mais une réponse à un besoin réel. Dorcas transforme des contraintes complexes en parcours simples et élégants. Je suis convaincu qu'elle apportera de vraies solutions, là où seul un bon designer UX/UI fait la différence.",
+    name: "M. Malick",
+    role: "Enseignant · Design d'interface",
+    initials: "M",
   },
 ];
 
@@ -59,13 +57,8 @@ export default function Testimonials() {
                   {t.quote}
                 </p>
                 <div className="mt-8 flex items-center justify-center gap-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink font-display text-sm font-bold text-paper">
-                    {t.name
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase()}
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink font-display text-base font-bold text-paper">
+                    {t.initials}
                   </span>
                   <div className="text-left">
                     <p className="font-semibold text-ink">{t.name}</p>

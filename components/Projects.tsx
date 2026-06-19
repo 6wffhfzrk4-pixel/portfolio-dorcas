@@ -10,8 +10,13 @@ type Project = {
   desc: string;
   tags: string[];
   image: string;
+  url: string;
   soon?: boolean;
 };
+
+// Fichier Figma des projets (CTA des cartes + « Voir tous les projets »)
+const FIGMA_URL =
+  "https://www.figma.com/design/tUvtp53AcUCE1yeEEt5fQv/Sans-titre?node-id=0-1&m=dev&t=ML5ZVDmp35S3H888-1";
 
 const PROJECTS: Project[] = [
   {
@@ -20,6 +25,7 @@ const PROJECTS: Project[] = [
     desc: "Application web desktop pour une entreprise de catering. Conception UX/UI complète : 11 écrans, parcours personnalisés selon l'événement (anniversaires, mariages).",
     tags: ["Recherche", "Architecture de l'info", "UI Design"],
     image: "/project-festin.png",
+    url: FIGMA_URL,
   },
   {
     name: "SÛRA",
@@ -27,6 +33,7 @@ const PROJECTS: Project[] = [
     desc: "Application web mobile-first qui vérifie l'identité des démarcheurs (KYC) et sécurise la mise en relation locataire · démarcheur vérifié · propriétaire. Réservation de visite avec paiement Mobile Money.",
     tags: ["Recherche UX", "Design System", "UI Design"],
     image: "/project-sura.png",
+    url: FIGMA_URL,
   },
 ];
 
@@ -68,7 +75,9 @@ export default function Projects() {
           </div>
           <Reveal delay={0.1}>
             <a
-              href="#contact"
+              href={FIGMA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
             >
               Voir tous les projets
@@ -94,8 +103,16 @@ export default function Projects() {
               <TiltCard
                 intensity={5}
                 glow
-                className="group h-full rounded-[2rem] border border-line bg-paper p-5 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] transition-shadow duration-300 hover:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.45)]"
+                className="group relative h-full rounded-[2rem] border border-line bg-paper p-5 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] transition-shadow duration-300 hover:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.45)]"
               >
+                {/* lien plein-carte vers le fichier Figma */}
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Voir le projet ${project.name} sur Figma`}
+                  className="absolute inset-0 z-20 rounded-[2rem]"
+                />
                 <Thumb src={project.image} alt={`Maquette du projet ${project.name}`} />
                 <div className="px-2 pt-6 pb-2">
                   <div className="flex items-start justify-between gap-4">

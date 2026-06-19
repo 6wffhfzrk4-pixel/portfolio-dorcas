@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Asterisk,
@@ -10,7 +11,6 @@ import {
   Pill,
   TiltCard,
 } from "./shared";
-import Portrait from "./Portrait";
 
 const easeOut = [0.21, 0.47, 0.32, 0.98] as const;
 
@@ -125,9 +125,16 @@ export default function Hero() {
           <TiltCard
             intensity={9}
             glow
-            className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-mist shadow-[0_30px_80px_-20px_rgba(0,0,0,0.35)]"
+            className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-mist shadow-[0_30px_80px_-20px_rgba(0,0,0,0.35)]"
           >
-            <Portrait />
+            <Image
+              src="/dorcas-hero.jpg"
+              alt="Dorcas Sodokin, designer UX/UI"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 28rem"
+              className="object-cover object-top grayscale transition-all duration-700 ease-out group-hover:grayscale-0"
+            />
 
             {/* Badge flottant haut-droit */}
             <div className="absolute right-4 top-4 rounded-2xl border border-line bg-paper/90 px-4 py-2 shadow-lg backdrop-blur">
